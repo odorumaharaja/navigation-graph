@@ -273,6 +273,7 @@ export function LeftSidebar({
             >
               <option value="swagger">SWAGGER (Skeleton + Boundary + Delaunay)</option>
               <option value="grsm">GRSM (Gray-Scott Reaction-Diffusion + Delaunay)</option>
+              <option value="g2vd">G2VD (Grid-based Generalized Voronoi Diagram)</option>
             </select>
           </div>
 
@@ -466,7 +467,7 @@ export function LeftSidebar({
               </div>
             </div>
           </section>
-        ) : (
+        ) : params.algorithm === "grsm" ? (
           <section className="panel-section">
             <div className="section-header">
               <h2>3. 生成パラメータ (GRSM)</h2>
@@ -562,6 +563,92 @@ export function LeftSidebar({
                   onChange={(e) => updateNum("grsm_seed", e.target.value)}
                 />
               </div>
+            </div>
+          </section>
+        ) : (
+          <section className="panel-section">
+            <div className="section-header">
+              <h2>3. 生成パラメータ (G2VD)</h2>
+              <span className="badge">Voronoi</span>
+            </div>
+
+            <div className="grid-2">
+              <div className="field-group">
+                <label htmlFor="param-g2vd-sample" title="Voronoi 稜線上のサンプル間隔 (m)">
+                  sample_distance <span className="unit">m</span>
+                </label>
+                <input
+                  id="param-g2vd-sample"
+                  type="number"
+                  step="0.1"
+                  min="0.05"
+                  value={params.g2vd_sample_distance}
+                  onChange={(e) => updateNum("g2vd_sample_distance", e.target.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="param-g2vd-min-branch" title="保持する最小連結成分長 (m)">
+                  min_branch_length <span className="unit">m</span>
+                </label>
+                <input
+                  id="param-g2vd-min-branch"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  value={params.g2vd_min_branch_length}
+                  onChange={(e) => updateNum("g2vd_min_branch_length", e.target.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="param-g2vd-site-sep" title="最近傍障害物サイト間の最小距離 (px)">
+                  site_separation_px <span className="unit">px</span>
+                </label>
+                <input
+                  id="param-g2vd-site-sep"
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  value={params.g2vd_site_separation_px}
+                  onChange={(e) => updateNum("g2vd_site_separation_px", e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="toggle-list" style={{ marginTop: 8 }}>
+              <label className="toggle-item">
+                <div className="toggle-text">
+                  <span className="toggle-name mono">use_8_connectivity</span>
+                  <span className="toggle-desc">8近傍で Voronoi 境界を検出</span>
+                </div>
+                <div className="toggle-control">
+                  <input
+                    type="checkbox"
+                    checked={params.g2vd_use_8_connectivity}
+                    onChange={(e) =>
+                      onParamsChange({ ...params, g2vd_use_8_connectivity: e.target.checked })
+                    }
+                  />
+                  <span className="toggle-pill">
+                    {params.g2vd_use_8_connectivity ? "True" : "False"}
+                  </span>
+                </div>
+              </label>
+              <label className="toggle-item">
+                <div className="toggle-text">
+                  <span className="toggle-name mono">prune_graph</span>
+                  <span className="toggle-desc">微小な孤立成分を除去</span>
+                </div>
+                <div className="toggle-control">
+                  <input
+                    type="checkbox"
+                    checked={params.g2vd_prune_graph}
+                    onChange={(e) =>
+                      onParamsChange({ ...params, g2vd_prune_graph: e.target.checked })
+                    }
+                  />
+                  <span className="toggle-pill">{params.g2vd_prune_graph ? "True" : "False"}</span>
+                </div>
+              </label>
             </div>
           </section>
         )}

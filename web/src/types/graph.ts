@@ -28,7 +28,7 @@ export interface MapTransform {
   rotation: number;
 }
 
-export type GraphAlgorithm = "swagger" | "grsm";
+export type GraphAlgorithm = "swagger" | "grsm" | "g2vd";
 
 export interface SwaggerGenerateParams extends MapTransform {
   map_id: string;
@@ -61,6 +61,13 @@ export interface SwaggerGenerateParams extends MapTransform {
   grsm_sim_resolution: number;
   grsm_spot_threshold: number;
   grsm_seed: number;
+
+  // G2VDGraphGeneratorConfig parameters
+  g2vd_sample_distance: number;
+  g2vd_min_branch_length: number;
+  g2vd_site_separation_px: number;
+  g2vd_use_8_connectivity: boolean;
+  g2vd_prune_graph: boolean;
 }
 
 export type NodeSourceType = "generated" | "manual";

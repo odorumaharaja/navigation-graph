@@ -68,6 +68,11 @@ const DEFAULT_PARAMS: SwaggerGenerateParams = {
   grsm_sim_resolution: 200,
   grsm_spot_threshold: 0.5,
   grsm_seed: 0,
+  g2vd_sample_distance: 1.5,
+  g2vd_min_branch_length: 0.5,
+  g2vd_site_separation_px: 2.0,
+  g2vd_use_8_connectivity: true,
+  g2vd_prune_graph: true,
 };
 
 const DEFAULT_FLAGS: BooleanFlags = {

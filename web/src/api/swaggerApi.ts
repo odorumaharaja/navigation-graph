@@ -93,6 +93,13 @@ export class SwaggerRestApiClient {
     form.append("grsm_spot_threshold", String(params.grsm_spot_threshold));
     form.append("grsm_seed", String(params.grsm_seed));
 
+    // G2VD parameters
+    form.append("g2vd_sample_distance", String(params.g2vd_sample_distance));
+    form.append("g2vd_min_branch_length", String(params.g2vd_min_branch_length));
+    form.append("g2vd_site_separation_px", String(params.g2vd_site_separation_px));
+    form.append("g2vd_use_8_connectivity", String(params.g2vd_use_8_connectivity));
+    form.append("g2vd_prune_graph", String(params.g2vd_prune_graph));
+
     const res = await fetch(`${this.apiRoot}/graph/generate`, {
       method: "POST",
       body: form,

@@ -134,7 +134,7 @@ class PerformanceEvalConfig:
 @dataclass
 class Args:
     # Graph generation algorithm
-    algorithm: Literal["swagger", "grsm"] = "swagger"
+    algorithm: Literal["swagger", "grsm", "g2vd"] = "swagger"
     # Graph generation parameters
     map_path: str = os.path.join(
         CURRENT_FILE_PATH.parent, "../maps/carter_warehouse_navigation.png"

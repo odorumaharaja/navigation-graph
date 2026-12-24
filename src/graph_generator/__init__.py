@@ -2,6 +2,10 @@ from src.base_graph_generator import (
     BaseNavigationGraphGenerator,
     BaseNavigationGraphGeneratorConfig,
 )
+from src.graph_generator.G2VD import (
+    G2VDGraphGenerator,
+    G2VDGraphGeneratorConfig,
+)
 from src.graph_generator.GRSM import (
     GRSMGraphGenerator,
     GRSMGraphGeneratorConfig,
@@ -14,6 +18,7 @@ from src.graph_generator.swagger import (
 GENERATORS: dict[str, tuple[type[BaseNavigationGraphGenerator], type[BaseNavigationGraphGeneratorConfig]]] = {
     "swagger": (WaypointGraphGenerator, WaypointGraphGeneratorConfig),
     "grsm": (GRSMGraphGenerator, GRSMGraphGeneratorConfig),
+    "g2vd": (G2VDGraphGenerator, G2VDGraphGeneratorConfig),
 }
 
 
@@ -33,6 +38,8 @@ def create_generator(
 __all__ = [
     "GENERATORS",
     "create_generator",
+    "G2VDGraphGenerator",
+    "G2VDGraphGeneratorConfig",
     "GRSMGraphGenerator",
     "GRSMGraphGeneratorConfig",
     "WaypointGraphGenerator",

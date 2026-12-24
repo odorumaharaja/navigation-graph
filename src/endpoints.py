@@ -13,6 +13,8 @@ from pydantic import BaseModel
 
 from src.base_graph_generator import BaseNavigationGraphGenerator
 from src.graph_generator import (
+    G2VDGraphGenerator,
+    G2VDGraphGeneratorConfig,
     GRSMGraphGenerator,
     GRSMGraphGeneratorConfig,
     WaypointGraphGenerator,
@@ -141,6 +143,12 @@ def _create_v1_app(store: _GraphStore) -> FastAPI:
         grsm_sim_resolution: int = Form(200),
         grsm_spot_threshold: float = Form(0.5),
         grsm_seed: int = Form(0),
+        # G2VD parameters
+        g2vd_sample_distance: float = Form(1.5),
+        g2vd_min_branch_length: float = Form(0.5),
+        g2vd_site_separation_px: float = Form(2.0),
+        g2vd_use_8_connectivity: bool = Form(True),
+        g2vd_prune_graph: bool = Form(True),
     ) -> dict:
         content = await map_file.read()
         if not content:
@@ -178,8 +186,17 @@ def _create_v1_app(store: _GraphStore) -> FastAPI:
                     seed=grsm_seed,
                 )
                 generator = GRSMGraphGenerator(config=config)
+            elif algo == "g2vd":
+                config = G2VDGraphGeneratorConfig(
+                    sample_distance=g2vd_sample_distance,
+                    min_branch_length=g2vd_min_branch_length,
+                    site_separation_px=g2vd_site_separation_px,
+                    use_8_connectivity=g2vd_use_8_connectivity,
+                    prune_graph=g2vd_prune_graph,
+                )
+                generator = G2VDGraphGenerator(config=config)
             else:
-                raise ValueError(f"Unknown algorithm '{algorithm}'. Available: grsm, swagger")
+                raise ValueError(f"Unknown algorithm '{algorithm}'. Available: g2vd, grsm, swagger")
 
             graph = generator.build_graph_from_grid_map(
                 image=occupancy_map,

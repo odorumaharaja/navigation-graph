@@ -62,8 +62,8 @@ class Args:
     y_offset: float = 0.0
     # Rotation in radians
     rotation: float = 0.0
-    # Optional algorithm label recorded in evaluation_metrics.json (swagger or grsm)
-    algorithm: Literal["swagger", "grsm"] | None = None
+    # Optional algorithm label recorded in evaluation_metrics.json (swagger, grsm, or g2vd)
+    algorithm: Literal["swagger", "grsm", "g2vd"] | None = None
 
 
 def main():
