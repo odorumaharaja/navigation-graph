@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/__tests__/utils.test.ts","./src/api/swaggerApi.ts","./src/components/GraphCanvas.tsx","./src/components/LeftSidebar.tsx","./src/components/RightSidebar.tsx","./src/components/ServerVisModal.tsx","./src/components/TopBar.tsx","./src/types/graph.ts","./src/utils/coordinates.ts","./src/utils/pgm.ts"],"version":"5.8.3"}

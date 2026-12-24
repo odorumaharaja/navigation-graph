@@ -21,7 +21,7 @@ _CARDINAL_DIRS = ((-1, 0), (1, 0), (0, -1), (0, 1))
 
 
 @dataclass
-class BaseWaypointGraphGeneratorConfig:
+class BaseNavigationGraphGeneratorConfig:
     """Base configuration shared across waypoint graph generation algorithms.
 
     Subclasses should define algorithm-specific fields and override
@@ -41,7 +41,7 @@ class BaseWaypointGraphGeneratorConfig:
             raise TypeError(f"node_color must be a Color, got {type(self.node_color).__name__}")
 
 
-class BaseWaypointGraphGenerator(ABC):
+class BaseNavigationGraphGenerator(ABC):
     """Abstract base class for occupancy-grid waypoint graph generators.
 
     Handles map inflation, pixel/world coordinate conversion, line-of-sight
@@ -51,11 +51,11 @@ class BaseWaypointGraphGenerator(ABC):
 
     def __init__(
         self,
-        config: BaseWaypointGraphGeneratorConfig | None = None,
+        config: BaseNavigationGraphGeneratorConfig | None = None,
         logger_level: int = logging.INFO,
     ) -> None:
-        self._config: BaseWaypointGraphGeneratorConfig = (
-            config if config is not None else BaseWaypointGraphGeneratorConfig()
+        self._config: BaseNavigationGraphGeneratorConfig = (
+            config if config is not None else BaseNavigationGraphGeneratorConfig()
         )
         self._graph: nx.Graph | None = None
         self._original_map: np.ndarray | None = None
@@ -74,7 +74,7 @@ class BaseWaypointGraphGenerator(ABC):
         return self._graph
 
     @property
-    def config(self) -> BaseWaypointGraphGeneratorConfig:
+    def config(self) -> BaseNavigationGraphGeneratorConfig:
         return self._config
 
     @abstractmethod

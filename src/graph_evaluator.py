@@ -8,7 +8,7 @@ from skimage.draw import line as draw_line_indices
 from skimage.measure import label as label_connected_components
 
 
-class WaypointGraphEvaluator:
+class NavigationGraphEvaluator:
     """Evaluate waypoint graph quality against an occupancy grid map."""
 
     def __init__(

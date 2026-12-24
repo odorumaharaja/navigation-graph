@@ -14,14 +14,20 @@
 # limitations under the License.
 
 import argparse
+import sys
+from pathlib import Path
 
 import uvicorn
 
-import swagger.endpoints as endpoints
+_REPO_ROOT = str(Path(__file__).resolve().parent.parent)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+import src.endpoints as endpoints
 
 
 def parse_arguments():
-    parser = argparse.ArgumentParser(description="The SWAGGER REST API service.")
+    parser = argparse.ArgumentParser(description="The navigation-graph REST API service.")
     parser.add_argument("--host", type=str, default="0.0.0.0", help="Host to bind the service to.")
     parser.add_argument("--port", type=int, default=8000, help="Port to bind the service to.")
     parser.add_argument(

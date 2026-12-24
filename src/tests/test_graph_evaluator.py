@@ -4,10 +4,10 @@ import unittest
 import networkx as nx
 import numpy as np
 
-from src.graph_evaluator import WaypointGraphEvaluator
+from src.graph_evaluator import NavigationGraphEvaluator
 
 
-class TestWaypointGraphEvaluator(unittest.TestCase):
+class TestNavigationGraphEvaluator(unittest.TestCase):
     def _make_open_map(self, height: int = 100, width: int = 100) -> np.ndarray:
         occupancy_map = np.full((height, width), 255, dtype=np.uint8)
         occupancy_map[0, :] = 0
@@ -21,7 +21,7 @@ class TestWaypointGraphEvaluator(unittest.TestCase):
         graph = nx.Graph()
         graph.add_node(0, pixel=(120, 50))
         with self.assertRaises(ValueError):
-            WaypointGraphEvaluator(
+            NavigationGraphEvaluator(
                 graph=graph,
                 occupancy_map=occupancy_map,
                 resolution=0.05,
@@ -31,7 +31,7 @@ class TestWaypointGraphEvaluator(unittest.TestCase):
 
     def test_empty_graph_metrics(self):
         occupancy_map = self._make_open_map()
-        evaluator = WaypointGraphEvaluator(
+        evaluator = NavigationGraphEvaluator(
             graph=nx.Graph(),
             occupancy_map=occupancy_map,
             resolution=0.05,
@@ -57,7 +57,7 @@ class TestWaypointGraphEvaluator(unittest.TestCase):
         graph.add_edge(0, 1, weight=30.0)
         graph.add_edge(1, 2, weight=30.0)
 
-        evaluator = WaypointGraphEvaluator(
+        evaluator = NavigationGraphEvaluator(
             graph=graph,
             occupancy_map=occupancy_map,
             resolution=0.05,
@@ -89,7 +89,7 @@ class TestWaypointGraphEvaluator(unittest.TestCase):
         graph.add_node(1, pixel=(50, 80))
         graph.add_edge(0, 1, weight=60.0)
 
-        evaluator = WaypointGraphEvaluator(
+        evaluator = NavigationGraphEvaluator(
             graph=graph,
             occupancy_map=occupancy_map,
             resolution=0.05,
@@ -106,7 +106,7 @@ class TestWaypointGraphEvaluator(unittest.TestCase):
         graph.add_node(0, pixel=(20, 20))
         graph.add_node(1, pixel=(80, 80))
 
-        evaluator = WaypointGraphEvaluator(
+        evaluator = NavigationGraphEvaluator(
             graph=graph,
             occupancy_map=occupancy_map,
             resolution=0.05,

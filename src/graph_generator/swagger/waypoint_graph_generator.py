@@ -27,8 +27,8 @@ from skimage.morphology import skeletonize
 
 from src.base_graph_generator import (
     _BORDER_PAD,
-    BaseWaypointGraphGenerator,
-    BaseWaypointGraphGeneratorConfig,
+    BaseNavigationGraphGenerator,
+    BaseNavigationGraphGeneratorConfig,
 )
 
 # Douglas-Peucker tolerance, in pixels, for reducing a marching-squares obstacle
@@ -37,7 +37,7 @@ _CONTOUR_TOLERANCE = 0.6
 
 
 @dataclass
-class WaypointGraphGeneratorConfig(BaseWaypointGraphGeneratorConfig):
+class WaypointGraphGeneratorConfig(BaseNavigationGraphGeneratorConfig):
     """Configuration for the SWAGGER waypoint graph generation algorithm.
 
     All distance parameters are specified in meters and are converted
@@ -80,8 +80,8 @@ class WaypointGraphGeneratorConfig(BaseWaypointGraphGeneratorConfig):
             raise ValueError("Parameter 'boundary_inflation_factor' must be greater than 1.0")
 
 
-class WaypointGraphGenerator(BaseWaypointGraphGenerator):
-    """SWAGGER waypoint graph generator built on ``BaseWaypointGraphGenerator``."""
+class WaypointGraphGenerator(BaseNavigationGraphGenerator):
+    """SWAGGER waypoint graph generator built on ``BaseNavigationGraphGenerator``."""
 
     def __init__(
         self,

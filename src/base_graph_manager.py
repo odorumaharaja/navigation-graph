@@ -8,8 +8,8 @@ import networkx as nx
 import numpy as np
 
 from .base_graph_generator import (
-    BaseWaypointGraphGenerator,
-    BaseWaypointGraphGeneratorConfig,
+    BaseNavigationGraphGenerator,
+    BaseNavigationGraphGeneratorConfig,
 )
 from .types import Point
 
@@ -21,7 +21,7 @@ class BaseGraphManager(ABC):
     """
 
     def __init__(self, visualization_dir: str = ".") -> None:
-        self._generators: dict[str, BaseWaypointGraphGenerator] = {}
+        self._generators: dict[str, BaseNavigationGraphGenerator] = {}
         self._lock = threading.Lock()
         self._logger = logging.getLogger(self.__class__.__name__)
         self._visualization_dir = visualization_dir
@@ -37,8 +37,8 @@ class BaseGraphManager(ABC):
     @abstractmethod
     def _create_generator(
         self,
-        config: BaseWaypointGraphGeneratorConfig | None = None,
-    ) -> BaseWaypointGraphGenerator:
+        config: BaseNavigationGraphGeneratorConfig | None = None,
+    ) -> BaseNavigationGraphGenerator:
         """Create a concrete generator instance for a map."""
 
     def create_graph(
@@ -51,7 +51,7 @@ class BaseGraphManager(ABC):
         x_offset: float = 0.0,
         y_offset: float = 0.0,
         rotation: float = 0.0,
-        config: BaseWaypointGraphGeneratorConfig | None = None,
+        config: BaseNavigationGraphGeneratorConfig | None = None,
     ) -> nx.Graph:
         """Build and store a graph for ``map_id``, replacing any existing entry."""
         with self._lock:

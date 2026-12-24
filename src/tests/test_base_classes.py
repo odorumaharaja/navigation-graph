@@ -9,8 +9,8 @@ import numpy as np
 
 from src import (
     BaseGraphManager,
-    BaseWaypointGraphGenerator,
-    BaseWaypointGraphGeneratorConfig,
+    BaseNavigationGraphGenerator,
+    BaseNavigationGraphGeneratorConfig,
     Color,
     MapTransform,
     Point,
@@ -18,7 +18,7 @@ from src import (
 
 
 @dataclass
-class DummyConfig(BaseWaypointGraphGeneratorConfig):
+class DummyConfig(BaseNavigationGraphGeneratorConfig):
     step_pixels: int = 4
 
     def validate(self) -> None:
@@ -27,7 +27,7 @@ class DummyConfig(BaseWaypointGraphGeneratorConfig):
             raise ValueError("step_pixels must be > 0")
 
 
-class DummyGridGenerator(BaseWaypointGraphGenerator):
+class DummyGridGenerator(BaseNavigationGraphGenerator):
     """Minimal concrete generator implementing only _build_graph."""
 
     def __init__(self, config: DummyConfig | None = None):
@@ -58,8 +58,8 @@ class DummyGraphManager(BaseGraphManager):
 
     def _create_generator(
         self,
-        config: BaseWaypointGraphGeneratorConfig | None = None,
-    ) -> BaseWaypointGraphGenerator:
+        config: BaseNavigationGraphGeneratorConfig | None = None,
+    ) -> BaseNavigationGraphGenerator:
         return DummyGridGenerator(config=config)
 
 
@@ -78,7 +78,7 @@ class TestBaseClasses(unittest.TestCase):
 
     def test_abstract_classes_cannot_be_instantiated(self):
         with self.assertRaises(TypeError):
-            BaseWaypointGraphGenerator()
+            BaseNavigationGraphGenerator()
         with self.assertRaises(TypeError):
             BaseGraphManager()
 
@@ -91,11 +91,11 @@ class TestBaseClasses(unittest.TestCase):
         p = Point.from_nparray(np.array([1.0, 2.0, 3.0]))
         np.testing.assert_allclose(p.to_nparray(), [1.0, 2.0, 3.0])
 
-        cfg = BaseWaypointGraphGeneratorConfig()
+        cfg = BaseNavigationGraphGeneratorConfig()
         self.assertIsInstance(cfg.edge_color, Color)
         self.assertIsInstance(cfg.node_color, Color)
         with self.assertRaises(TypeError):
-            BaseWaypointGraphGeneratorConfig(edge_color=(255, 0, 0))
+            BaseNavigationGraphGeneratorConfig(edge_color=(255, 0, 0))
         with self.assertRaises(ValueError):
             DummyConfig(step_pixels=0)
 

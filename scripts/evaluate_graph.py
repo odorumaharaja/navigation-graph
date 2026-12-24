@@ -21,14 +21,24 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import networkx as nx
+import numpy as np
 import tyro
+from PIL import Image
 
 _REPO_ROOT = str(Path(__file__).resolve().parent.parent)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
-from src.generate_graph import load_grayscale_map
-from src.graph_evaluator import WaypointGraphEvaluator
+from src.graph_evaluator import NavigationGraphEvaluator
+
+
+def load_grayscale_map(map_path: str) -> np.ndarray:
+    """Load an occupancy grid map image as a 2-D uint8 grayscale array."""
+    if not os.path.exists(map_path):
+        raise FileNotFoundError(f"Could not load map file: {map_path}")
+    with Image.open(map_path) as image:
+        image.load()
+        return np.asarray(image.convert("L"), dtype=np.uint8)
 
 
 @dataclass
@@ -59,7 +69,7 @@ def main():
     nx_graph = nx.read_gml(args.graph_path)
 
     occupancy_map = load_grayscale_map(args.map_path)
-    evaluator = WaypointGraphEvaluator(
+    evaluator = NavigationGraphEvaluator(
         graph=nx_graph,
         occupancy_map=occupancy_map,
         resolution=args.resolution,

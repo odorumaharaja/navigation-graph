@@ -12,6 +12,11 @@ This repository incorporates code derived from the following third-party project
 
 The files under the following directories originate from / are derived from [SWAGGER](https://github.com/nvidia-isaac/SWAGGER), and are governed by SWAGGER's license (Apache-2.0):
 
+- `docs/swagger/`
+  - `docs/swagger/algorithm.md`
+  - `docs/swagger/evaluation.md`
+  - `docs/swagger/tutorial.md`
+  - `docs/swagger/images/`
 - `scripts/`
   - `scripts/evaluate_graph.py`
   - `scripts/generate_graph.py`

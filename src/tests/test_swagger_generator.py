@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from src import BaseWaypointGraphGenerator, BaseWaypointGraphGeneratorConfig
+from src import BaseNavigationGraphGenerator, BaseNavigationGraphGeneratorConfig
 from src.graph_generator.swagger import (
     WaypointGraphGenerator,
     WaypointGraphGeneratorConfig,
@@ -27,8 +27,8 @@ class TestSwaggerGenerator(unittest.TestCase):
     def test_inherits_base_classes(self):
         cfg = WaypointGraphGeneratorConfig()
         gen = WaypointGraphGenerator(config=cfg)
-        self.assertIsInstance(cfg, BaseWaypointGraphGeneratorConfig)
-        self.assertIsInstance(gen, BaseWaypointGraphGenerator)
+        self.assertIsInstance(cfg, BaseNavigationGraphGeneratorConfig)
+        self.assertIsInstance(gen, BaseNavigationGraphGenerator)
 
     def test_config_validation(self):
         with self.assertRaises(ValueError):
