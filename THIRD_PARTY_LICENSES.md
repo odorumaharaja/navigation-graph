@@ -44,3 +44,19 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 ```
+
+---
+
+## GSRM / GSORM (miriam)
+
+- **Repository**: https://github.com/ct2034/miriam/tree/main/roadmaps/gsorm
+- **Paper**: *GSRM: Building Roadmaps for Query-Efficient and Near-Optimal Path Planning Using a Reaction Diffusion System* (https://arxiv.org/abs/2410.11024)
+- **License**: GNU General Public License v3.0 (GPL-3.0) — see the upstream [LICENSE](https://github.com/ct2034/miriam/blob/main/LICENSE)
+
+### Covered Directory
+
+The implementation under the following directory is derived from / references the GSORM implementation and GSRM paper above, and follows the upstream source's license terms:
+
+- `src/graph_generator/GRSM/`
+  - `src/graph_generator/GRSM/__init__.py`
+  - `src/graph_generator/GRSM/grsm_graph_generator.py`

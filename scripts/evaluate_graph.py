@@ -19,6 +19,7 @@ import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 import networkx as nx
 import numpy as np
@@ -61,6 +62,8 @@ class Args:
     y_offset: float = 0.0
     # Rotation in radians
     rotation: float = 0.0
+    # Optional algorithm label recorded in evaluation_metrics.json (swagger or grsm)
+    algorithm: Literal["swagger", "grsm"] | None = None
 
 
 def main():
@@ -77,6 +80,8 @@ def main():
         occupancy_threshold=args.occupancy_threshold,
     )
     results = evaluator.evaluate_all(print_metrics=True)
+    if args.algorithm is not None:
+        results["algorithm"] = args.algorithm
     os.makedirs(args.output_dir, exist_ok=True)
     with open(os.path.join(args.output_dir, "evaluation_metrics.json"), "w") as f:
         json.dump(results, f, indent=2)

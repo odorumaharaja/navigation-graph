@@ -41,6 +41,7 @@ import {
 
 const DEFAULT_PARAMS: SwaggerGenerateParams = {
   map_id: "warehouse_map",
+  algorithm: "swagger",
   resolution: 0.05,
   safety_distance: 0.3,
   occupancy_threshold: 127,
@@ -58,6 +59,15 @@ const DEFAULT_PARAMS: SwaggerGenerateParams = {
   use_free_space_sampling: true,
   use_delaunay_shortcuts: true,
   prune_graph: true,
+  grsm_da: 0.14,
+  grsm_db: 0.06,
+  grsm_feed_rate: 0.035,
+  grsm_kill_rate: 0.065,
+  grsm_delta_t: 1.0,
+  grsm_iterations: 2000,
+  grsm_sim_resolution: 200,
+  grsm_spot_threshold: 0.5,
+  grsm_seed: 0,
 };
 
 const DEFAULT_FLAGS: BooleanFlags = {

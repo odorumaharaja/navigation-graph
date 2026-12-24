@@ -32,12 +32,11 @@ _REPO_ROOT = str(Path(__file__).resolve().parent.parent)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
+from typing import Literal
+
 from src.base_graph_generator import BaseNavigationGraphGenerator
 from src.graph_evaluator import NavigationGraphEvaluator
-from src.graph_generator.swagger import (
-    WaypointGraphGenerator,
-    WaypointGraphGeneratorConfig,
-)
+from src.graph_generator import create_generator
 from src.types import Point
 
 CURRENT_FILE_PATH = Path(__file__).resolve()
@@ -134,6 +133,8 @@ class PerformanceEvalConfig:
 
 @dataclass
 class Args:
+    # Graph generation algorithm
+    algorithm: Literal["swagger", "grsm"] = "swagger"
     # Graph generation parameters
     map_path: str = os.path.join(
         CURRENT_FILE_PATH.parent, "../maps/carter_warehouse_navigation.png"
@@ -182,7 +183,7 @@ def evaluate_graph(
 
 
 def evaluate_performance(
-    generator: WaypointGraphGenerator,
+    generator: BaseNavigationGraphGenerator,
     perf_evaluator: _PerformanceTracker,
     num_query_samples: int,
     output_dir: str,
@@ -234,9 +235,9 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(name)s - %(message)s")
     args = tyro.cli(Args)
     logger = logging.getLogger("generate_graph")
+    logger.info("Using algorithm: %s", args.algorithm)
 
-    config = WaypointGraphGeneratorConfig()
-    generator = WaypointGraphGenerator(config=config)
+    generator = create_generator(args.algorithm)
 
     perf_evaluator = _PerformanceTracker() if args.perf_eval.active else None
 

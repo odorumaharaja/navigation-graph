@@ -28,8 +28,11 @@ export interface MapTransform {
   rotation: number;
 }
 
+export type GraphAlgorithm = "swagger" | "grsm";
+
 export interface SwaggerGenerateParams extends MapTransform {
   map_id: string;
+  algorithm: GraphAlgorithm;
   safety_distance: number;
   occupancy_threshold: number;
 
@@ -47,6 +50,17 @@ export interface SwaggerGenerateParams extends MapTransform {
   use_free_space_sampling: boolean;
   use_delaunay_shortcuts: boolean;
   prune_graph: boolean;
+
+  // GRSMGraphGeneratorConfig parameters
+  grsm_da: number;
+  grsm_db: number;
+  grsm_feed_rate: number;
+  grsm_kill_rate: number;
+  grsm_delta_t: number;
+  grsm_iterations: number;
+  grsm_sim_resolution: number;
+  grsm_spot_threshold: number;
+  grsm_seed: number;
 }
 
 export type NodeSourceType = "generated" | "manual";

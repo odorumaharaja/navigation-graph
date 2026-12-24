@@ -59,6 +59,7 @@ export class SwaggerRestApiClient {
     const form = new FormData();
     form.append("map_file", mapFile, mapFile.name);
     form.append("map_id", params.map_id);
+    form.append("algorithm", params.algorithm);
     form.append("safety_distance", String(params.safety_distance));
     form.append("resolution", String(params.resolution));
     form.append("occupancy_threshold", String(params.occupancy_threshold));
@@ -66,7 +67,7 @@ export class SwaggerRestApiClient {
     form.append("y_offset", String(params.y_offset));
     form.append("rotation", String(params.rotation));
 
-    // Generator distance parameters
+    // Generator distance parameters (SWAGGER)
     form.append("skeleton_sample_distance", String(params.skeleton_sample_distance));
     form.append("boundary_inflation_factor", String(params.boundary_inflation_factor));
     form.append("boundary_sample_distance", String(params.boundary_sample_distance));
@@ -74,12 +75,23 @@ export class SwaggerRestApiClient {
     form.append("merge_node_distance", String(params.merge_node_distance));
     form.append("min_subgraph_length", String(params.min_subgraph_length));
 
-    // Algorithm True/False flags
+    // Algorithm True/False flags (SWAGGER)
     form.append("use_skeleton_graph", String(params.use_skeleton_graph));
     form.append("use_boundary_sampling", String(params.use_boundary_sampling));
     form.append("use_free_space_sampling", String(params.use_free_space_sampling));
     form.append("use_delaunay_shortcuts", String(params.use_delaunay_shortcuts));
     form.append("prune_graph", String(params.prune_graph));
+
+    // GRSM parameters
+    form.append("grsm_da", String(params.grsm_da));
+    form.append("grsm_db", String(params.grsm_db));
+    form.append("grsm_feed_rate", String(params.grsm_feed_rate));
+    form.append("grsm_kill_rate", String(params.grsm_kill_rate));
+    form.append("grsm_delta_t", String(params.grsm_delta_t));
+    form.append("grsm_iterations", String(params.grsm_iterations));
+    form.append("grsm_sim_resolution", String(params.grsm_sim_resolution));
+    form.append("grsm_spot_threshold", String(params.grsm_spot_threshold));
+    form.append("grsm_seed", String(params.grsm_seed));
 
     const res = await fetch(`${this.apiRoot}/graph/generate`, {
       method: "POST",

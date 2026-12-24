@@ -11,7 +11,10 @@ from fastapi.responses import Response
 from PIL import Image
 from pydantic import BaseModel
 
-from src.graph_generator.swagger import (
+from src.base_graph_generator import BaseNavigationGraphGenerator
+from src.graph_generator import (
+    GRSMGraphGenerator,
+    GRSMGraphGeneratorConfig,
     WaypointGraphGenerator,
     WaypointGraphGeneratorConfig,
 )
@@ -41,13 +44,13 @@ class _GraphStore:
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
-        self._generators: dict[str, WaypointGraphGenerator] = {}
+        self._generators: dict[str, BaseNavigationGraphGenerator] = {}
 
-    def set(self, map_id: str, generator: WaypointGraphGenerator) -> None:
+    def set(self, map_id: str, generator: BaseNavigationGraphGenerator) -> None:
         with self._lock:
             self._generators[map_id] = generator
 
-    def get(self, map_id: str) -> Optional[WaypointGraphGenerator]:
+    def get(self, map_id: str) -> Optional[BaseNavigationGraphGenerator]:
         with self._lock:
             return self._generators.get(map_id)
 
@@ -109,12 +112,14 @@ def _create_v1_app(store: _GraphStore) -> FastAPI:
     async def generate_graph(
         map_file: UploadFile = File(...),
         map_id: str = Form(...),
+        algorithm: str = Form("swagger"),
         safety_distance: float = Form(0.3),
         resolution: float = Form(0.05),
         occupancy_threshold: int = Form(127),
         x_offset: float = Form(0.0),
         y_offset: float = Form(0.0),
         rotation: float = Form(0.0),
+        # SWAGGER parameters
         skeleton_sample_distance: float = Form(1.5),
         boundary_inflation_factor: float = Form(1.5),
         boundary_sample_distance: float = Form(2.5),
@@ -126,28 +131,56 @@ def _create_v1_app(store: _GraphStore) -> FastAPI:
         use_free_space_sampling: bool = Form(True),
         use_delaunay_shortcuts: bool = Form(True),
         prune_graph: bool = Form(True),
+        # GRSM parameters
+        grsm_da: float = Form(0.14),
+        grsm_db: float = Form(0.06),
+        grsm_feed_rate: float = Form(0.035),
+        grsm_kill_rate: float = Form(0.065),
+        grsm_delta_t: float = Form(1.0),
+        grsm_iterations: int = Form(2000),
+        grsm_sim_resolution: int = Form(200),
+        grsm_spot_threshold: float = Form(0.5),
+        grsm_seed: int = Form(0),
     ) -> dict:
         content = await map_file.read()
         if not content:
             raise HTTPException(status_code=400, detail="Uploaded map file is empty.")
 
         occupancy_map = _decode_grayscale_image(content)
+        algo = algorithm.strip().lower()
 
         try:
-            config = WaypointGraphGeneratorConfig(
-                skeleton_sample_distance=skeleton_sample_distance,
-                boundary_inflation_factor=boundary_inflation_factor,
-                boundary_sample_distance=boundary_sample_distance,
-                free_space_sampling_threshold=free_space_sampling_threshold,
-                merge_node_distance=merge_node_distance,
-                min_subgraph_length=min_subgraph_length,
-                use_skeleton_graph=use_skeleton_graph,
-                use_boundary_sampling=use_boundary_sampling,
-                use_free_space_sampling=use_free_space_sampling,
-                use_delaunay_shortcuts=use_delaunay_shortcuts,
-                prune_graph=prune_graph,
-            )
-            generator = WaypointGraphGenerator(config=config)
+            if algo == "swagger":
+                config = WaypointGraphGeneratorConfig(
+                    skeleton_sample_distance=skeleton_sample_distance,
+                    boundary_inflation_factor=boundary_inflation_factor,
+                    boundary_sample_distance=boundary_sample_distance,
+                    free_space_sampling_threshold=free_space_sampling_threshold,
+                    merge_node_distance=merge_node_distance,
+                    min_subgraph_length=min_subgraph_length,
+                    use_skeleton_graph=use_skeleton_graph,
+                    use_boundary_sampling=use_boundary_sampling,
+                    use_free_space_sampling=use_free_space_sampling,
+                    use_delaunay_shortcuts=use_delaunay_shortcuts,
+                    prune_graph=prune_graph,
+                )
+                generator: BaseNavigationGraphGenerator = WaypointGraphGenerator(config=config)
+            elif algo == "grsm":
+                config = GRSMGraphGeneratorConfig(
+                    da=grsm_da,
+                    db=grsm_db,
+                    feed_rate=grsm_feed_rate,
+                    kill_rate=grsm_kill_rate,
+                    delta_t=grsm_delta_t,
+                    iterations=grsm_iterations,
+                    sim_resolution=grsm_sim_resolution,
+                    spot_threshold=grsm_spot_threshold,
+                    seed=grsm_seed,
+                )
+                generator = GRSMGraphGenerator(config=config)
+            else:
+                raise ValueError(f"Unknown algorithm '{algorithm}'. Available: grsm, swagger")
+
             graph = generator.build_graph_from_grid_map(
                 image=occupancy_map,
                 resolution=resolution,
@@ -166,7 +199,7 @@ def _create_v1_app(store: _GraphStore) -> FastAPI:
         store.set(map_id, generator)
         return _graph_to_csr(graph)
 
-    def _require_generator(map_id: str) -> WaypointGraphGenerator:
+    def _require_generator(map_id: str) -> BaseNavigationGraphGenerator:
         generator = store.get(map_id)
         if generator is None or generator.graph is None:
             raise HTTPException(status_code=404, detail=f"No graph found for map_id='{map_id}'")

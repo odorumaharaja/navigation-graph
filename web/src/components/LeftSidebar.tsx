@@ -2,6 +2,7 @@ import { useRef, useState, type DragEvent } from "react";
 import { DownloadCloud, FolderUp, Play, RotateCcw } from "lucide-react";
 import type {
   BooleanFlags,
+  GraphAlgorithm,
   LoadedMap,
   SampleMapEntry,
   SwaggerGenerateParams,
@@ -251,7 +252,7 @@ export function LeftSidebar({
           </div>
         </section>
 
-        {/* 2. SWAGGER REST API Parameters */}
+        {/* 2. REST API Parameters */}
         <section className="panel-section">
           <div className="section-header">
             <h2>2. パラメータ設定</h2>
@@ -259,6 +260,20 @@ export function LeftSidebar({
               <RotateCcw size={11} style={{ verticalAlign: "-1px", marginRight: 3 }} />
               初期化
             </button>
+          </div>
+
+          <div className="field-group">
+            <label htmlFor="param-algorithm">アルゴリズム</label>
+            <select
+              id="param-algorithm"
+              value={params.algorithm}
+              onChange={(e) =>
+                onParamsChange({ ...params, algorithm: e.target.value as GraphAlgorithm })
+              }
+            >
+              <option value="swagger">SWAGGER (Skeleton + Boundary + Delaunay)</option>
+              <option value="grsm">GRSM (Gray-Scott Reaction-Diffusion + Delaunay)</option>
+            </select>
           </div>
 
           <div className="grid-2">
@@ -362,125 +377,227 @@ export function LeftSidebar({
           </details>
         </section>
 
-        {/* 3. Generator Distance Parameters */}
-        <section className="panel-section">
-          <div className="section-header">
-            <h2>3. 生成パラメータ</h2>
-            <span className="badge">Config</span>
-          </div>
+        {/* 3. Generator Parameters */}
+        {params.algorithm === "swagger" ? (
+          <section className="panel-section">
+            <div className="section-header">
+              <h2>3. 生成パラメータ (SWAGGER)</h2>
+              <span className="badge">Config</span>
+            </div>
 
-          <div className="grid-2">
-            <div className="field-group">
-              <label htmlFor="param-skeleton-sample" title="スケルトン上のサンプル間隔 (m)">
-                skeleton_sample <span className="unit">m</span>
-              </label>
-              <input
-                id="param-skeleton-sample"
-                type="number"
-                step="0.1"
-                min="0.05"
-                value={params.skeleton_sample_distance}
-                onChange={(e) => updateNum("skeleton_sample_distance", e.target.value)}
-              />
+            <div className="grid-2">
+              <div className="field-group">
+                <label htmlFor="param-skeleton-sample" title="スケルトン上のサンプル間隔 (m)">
+                  skeleton_sample <span className="unit">m</span>
+                </label>
+                <input
+                  id="param-skeleton-sample"
+                  type="number"
+                  step="0.1"
+                  min="0.05"
+                  value={params.skeleton_sample_distance}
+                  onChange={(e) => updateNum("skeleton_sample_distance", e.target.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="param-boundary-inflation" title="境界膨張係数 (> 1.0)">
+                  boundary_inflation <span className="unit">×</span>
+                </label>
+                <input
+                  id="param-boundary-inflation"
+                  type="number"
+                  step="0.1"
+                  min="1.05"
+                  value={params.boundary_inflation_factor}
+                  onChange={(e) => updateNum("boundary_inflation_factor", e.target.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="param-boundary-sample" title="障害物輪郭上のサンプル間隔 (m)">
+                  boundary_sample <span className="unit">m</span>
+                </label>
+                <input
+                  id="param-boundary-sample"
+                  type="number"
+                  step="0.1"
+                  min="0.05"
+                  value={params.boundary_sample_distance}
+                  onChange={(e) => updateNum("boundary_sample_distance", e.target.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="param-free-space" title="自由空間サンプリング閾値 (m)">
+                  free_space_thresh <span className="unit">m</span>
+                </label>
+                <input
+                  id="param-free-space"
+                  type="number"
+                  step="0.1"
+                  min="0.05"
+                  value={params.free_space_sampling_threshold}
+                  onChange={(e) => updateNum("free_space_sampling_threshold", e.target.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="param-merge-dist" title="近接ノード統合距離 (m)">
+                  merge_node_dist <span className="unit">m</span>
+                </label>
+                <input
+                  id="param-merge-dist"
+                  type="number"
+                  step="0.05"
+                  min="0.01"
+                  value={params.merge_node_distance}
+                  onChange={(e) => updateNum("merge_node_distance", e.target.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="param-min-subgraph" title="保持する最小サブグラフ長 (m)">
+                  min_subgraph_len <span className="unit">m</span>
+                </label>
+                <input
+                  id="param-min-subgraph"
+                  type="number"
+                  step="0.05"
+                  min="0.01"
+                  value={params.min_subgraph_length}
+                  onChange={(e) => updateNum("min_subgraph_length", e.target.value)}
+                />
+              </div>
             </div>
-            <div className="field-group">
-              <label htmlFor="param-boundary-inflation" title="境界膨張係数 (> 1.0)">
-                boundary_inflation <span className="unit">×</span>
-              </label>
-              <input
-                id="param-boundary-inflation"
-                type="number"
-                step="0.1"
-                min="1.05"
-                value={params.boundary_inflation_factor}
-                onChange={(e) => updateNum("boundary_inflation_factor", e.target.value)}
-              />
+          </section>
+        ) : (
+          <section className="panel-section">
+            <div className="section-header">
+              <h2>3. 生成パラメータ (GRSM)</h2>
+              <span className="badge">Gray-Scott</span>
             </div>
-            <div className="field-group">
-              <label htmlFor="param-boundary-sample" title="障害物輪郭上のサンプル間隔 (m)">
-                boundary_sample <span className="unit">m</span>
-              </label>
-              <input
-                id="param-boundary-sample"
-                type="number"
-                step="0.1"
-                min="0.05"
-                value={params.boundary_sample_distance}
-                onChange={(e) => updateNum("boundary_sample_distance", e.target.value)}
-              />
-            </div>
-            <div className="field-group">
-              <label htmlFor="param-free-space" title="自由空間サンプリング閾値 (m)">
-                free_space_thresh <span className="unit">m</span>
-              </label>
-              <input
-                id="param-free-space"
-                type="number"
-                step="0.1"
-                min="0.05"
-                value={params.free_space_sampling_threshold}
-                onChange={(e) => updateNum("free_space_sampling_threshold", e.target.value)}
-              />
-            </div>
-            <div className="field-group">
-              <label htmlFor="param-merge-dist" title="近接ノード統合距離 (m)">
-                merge_node_dist <span className="unit">m</span>
-              </label>
-              <input
-                id="param-merge-dist"
-                type="number"
-                step="0.05"
-                min="0.01"
-                value={params.merge_node_distance}
-                onChange={(e) => updateNum("merge_node_distance", e.target.value)}
-              />
-            </div>
-            <div className="field-group">
-              <label htmlFor="param-min-subgraph" title="保持する最小サブグラフ長 (m)">
-                min_subgraph_len <span className="unit">m</span>
-              </label>
-              <input
-                id="param-min-subgraph"
-                type="number"
-                step="0.05"
-                min="0.01"
-                value={params.min_subgraph_length}
-                onChange={(e) => updateNum("min_subgraph_length", e.target.value)}
-              />
-            </div>
-          </div>
-        </section>
 
-        {/* 4. SWAGGER Algorithm True / False Flags */}
+            <div className="grid-2">
+              <div className="field-group">
+                <label htmlFor="param-grsm-da">da</label>
+                <input
+                  id="param-grsm-da"
+                  type="number"
+                  step="0.01"
+                  min="0.001"
+                  value={params.grsm_da}
+                  onChange={(e) => updateNum("grsm_da", e.target.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="param-grsm-db">db</label>
+                <input
+                  id="param-grsm-db"
+                  type="number"
+                  step="0.01"
+                  min="0.001"
+                  value={params.grsm_db}
+                  onChange={(e) => updateNum("grsm_db", e.target.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="param-grsm-feed">feed_rate (f)</label>
+                <input
+                  id="param-grsm-feed"
+                  type="number"
+                  step="0.001"
+                  min="0.001"
+                  value={params.grsm_feed_rate}
+                  onChange={(e) => updateNum("grsm_feed_rate", e.target.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="param-grsm-kill">kill_rate (k)</label>
+                <input
+                  id="param-grsm-kill"
+                  type="number"
+                  step="0.001"
+                  min="0.001"
+                  value={params.grsm_kill_rate}
+                  onChange={(e) => updateNum("grsm_kill_rate", e.target.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="param-grsm-iters">iterations</label>
+                <input
+                  id="param-grsm-iters"
+                  type="number"
+                  step="100"
+                  min="1"
+                  value={params.grsm_iterations}
+                  onChange={(e) => updateNum("grsm_iterations", e.target.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="param-grsm-sim-res">sim_resolution</label>
+                <input
+                  id="param-grsm-sim-res"
+                  type="number"
+                  step="16"
+                  min="8"
+                  value={params.grsm_sim_resolution}
+                  onChange={(e) => updateNum("grsm_sim_resolution", e.target.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="param-grsm-thresh">spot_threshold</label>
+                <input
+                  id="param-grsm-thresh"
+                  type="number"
+                  step="0.05"
+                  min="0.05"
+                  max="0.95"
+                  value={params.grsm_spot_threshold}
+                  onChange={(e) => updateNum("grsm_spot_threshold", e.target.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="param-grsm-seed">seed</label>
+                <input
+                  id="param-grsm-seed"
+                  type="number"
+                  step="1"
+                  value={params.grsm_seed}
+                  onChange={(e) => updateNum("grsm_seed", e.target.value)}
+                />
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* 4. Algorithm True / False Flags */}
         <section className="panel-section">
           <div className="section-header">
             <h2>4. アルゴリズム設定</h2>
             <span className="badge">True / False</span>
           </div>
 
-          <div className="toggle-list">
-            {ALGO_FLAG_ITEMS.map((item) => {
-              const checked = params[item.key];
-              return (
-                <label key={item.key} className="toggle-item">
-                  <div className="toggle-text">
-                    <span className="toggle-name mono">{item.label}</span>
-                    <span className="toggle-desc">{item.desc}</span>
-                  </div>
-                  <div className="toggle-control">
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={(e) =>
-                        onParamsChange({ ...params, [item.key]: e.target.checked })
-                      }
-                    />
-                    <span className="toggle-pill">{checked ? "True" : "False"}</span>
-                  </div>
-                </label>
-              );
-            })}
-          </div>
+          {params.algorithm === "swagger" && (
+            <div className="toggle-list">
+              {ALGO_FLAG_ITEMS.map((item) => {
+                const checked = params[item.key];
+                return (
+                  <label key={item.key} className="toggle-item">
+                    <div className="toggle-text">
+                      <span className="toggle-name mono">{item.label}</span>
+                      <span className="toggle-desc">{item.desc}</span>
+                    </div>
+                    <div className="toggle-control">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) =>
+                          onParamsChange({ ...params, [item.key]: e.target.checked })
+                        }
+                      />
+                      <span className="toggle-pill">{checked ? "True" : "False"}</span>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+          )}
 
           <details className="sub-details">
             <summary>表示・編集フラグ (UI True / False)</summary>
