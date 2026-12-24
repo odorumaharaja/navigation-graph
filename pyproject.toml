@@ -1,0 +1,26 @@
+[project]
+name = "navigation-graph"
+version = "0.1.0"
+description = "Navigation Graph Generator"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "networkx",
+    "numpy",
+    "pillow",
+    "psutil",
+    "rtree",
+    "scikit-image",
+    "scipy",
+    "skan",
+    "tyro",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[tool.uv]
+package = false
